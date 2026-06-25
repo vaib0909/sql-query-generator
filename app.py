@@ -2,20 +2,25 @@ import streamlit as st
 import pandas as pd
 from groq import Groq
 from database import create_database, get_schema, run_query
+import os
 
+# --- Setup ---
 create_database()
 
 client = Groq(api_key=st.secrets["GROQ_API_KEY"])
 
+# --- Page Config ---
 st.set_page_config(page_title="SQL Query Generator", page_icon="🗄️", layout="centered")
 
 st.title("🗄️ SQL Query Generator")
 st.caption("Ask questions in plain English — get SQL queries + results instantly.")
 
+# --- Show Schema (collapsible) ---
 with st.expander("📋 View Database Schema"):
     schema = get_schema()
     st.code(schema, language="sql")
 
+# --- Input ---
 st.markdown("### Ask your question")
 user_question = st.text_input(
     label="Question",
@@ -25,6 +30,7 @@ user_question = st.text_input(
 
 run_btn = st.button("Generate SQL & Run", type="primary")
 
+# --- Core Logic ---
 def generate_sql(question, schema):
     prompt = f"""You are an expert SQL assistant. Given the following SQLite database schema, generate a valid SQL query to answer the user's question.
 
@@ -49,6 +55,8 @@ SQL Query:"""
     )
     return response.choices[0].message.content.strip()
 
+
+# --- On Submit ---
 if run_btn and user_question:
     with st.spinner("Generating SQL..."):
         try:
@@ -69,6 +77,7 @@ if run_btn and user_question:
                     st.info("Query ran successfully but returned no results.")
             except Exception as db_err:
                 st.warning(f"SQL generated but failed to run: {db_err}")
+                st.caption("Try rephrasing your question.")
 
         except Exception as e:
             st.error(f"Error: {e}")
@@ -76,6 +85,7 @@ if run_btn and user_question:
 elif run_btn and not user_question:
     st.warning("Please enter a question first.")
 
+# --- Example Questions ---
 st.markdown("---")
 st.markdown("**Try these examples:**")
 examples = [
