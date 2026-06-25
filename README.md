@@ -3,7 +3,7 @@
 An AI-powered app that converts plain English questions into SQL queries and returns results instantly.
 
 ## 🔗 Live Demo
-[Click here to try the app](https://vaib0909-sql-query-generator.streamlit.app)
+[Click here to try the app](https://sql-query-generator-apvqhgcdejwpkheu6jwyyp.streamlit.app/)
 
 ## 💡 Features
 - Natural language to SQL conversion using LLM
